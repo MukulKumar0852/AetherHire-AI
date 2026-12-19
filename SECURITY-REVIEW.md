@@ -1,43 +1,157 @@
 # AetherHire AI Security and Deployment Review
 
-## Scope and limitations
+## 1. Scope and verification status
 
-This is a read-only static review of the current source and configuration. The application, frontend production build, tests, and clean dependency installation were not run. The contents of `.env`, databases, and uploaded files were not inspected. Findings about those files describe publication/configuration risk, not confirmed secret disclosure.
+This review reflects the current application source, configuration, and checks performed during deployment preparation.
 
-## Findings
+The following checks have been completed:
 
-| # | Priority | File and lines | Finding | Recommended fix | Blocks deployment |
-|---|---|---|---|---|---|
-| 1 | High | `backend/app/routes/resume.py:16-24` | The unauthenticated upload route uses the client-supplied filename in a filesystem path and opens it for writing. A crafted path may escape the upload directory and overwrite files writable by the backend process. | Require authentication, generate server-side filenames, validate allowed file types, and resolve/enforce that writes remain inside a dedicated upload directory. | Yes |
-| 2 | High | `backend/app/services/memory.py:1-12`; `backend/app/routes/chat.py:18-42` | Chat history is held in a process-wide list and returned by the endpoint, with no user/session separation or authentication. This can expose messages between users. | Require authentication and persist or partition history by user/session; return only the requester’s history. | Yes |
-| 3 | High | `backend/app/auth/auth_handler.py:4-20`; `backend/app/auth/auth_bearer.py:25-63` | JWT signing uses a fixed key embedded in source. Anyone who obtains it can forge tokens, potentially including tokens for admin accounts. | Move signing material to a high-entropy managed secret, rotate it before release, and invalidate tokens signed by the old key. | Yes |
-| 4 | Medium | `backend/app/routes/interview.py:11-13`; `backend/app/routes/roadmap.py:11-13`; `frontend/src/pages/Dashboard.jsx:263-278,1419-1595` | Login enforcement in the dashboard is client-side. Interview and roadmap endpoints lack backend auth dependencies; AI endpoints can be called directly. | Enforce authorization in backend route dependencies for account-only features; do not rely on frontend routing as an access control. | Yes |
-| 5 | Medium | `backend/app/services/ai_analyzer.py:51-54` | The raw AI response derived from resume data is printed to stdout and may be retained by production log systems. | Remove raw-response logging or replace it with minimal, redacted diagnostic logging. | Yes, until production logging is reviewed |
-| 6 | High | `backend/requirements.txt:1-25`; `backend/app/utils/resume_parser.py` (imports) | The dependency manifest appears to omit packages imported by the application and lists `pypdf`/`openai` while the code uses `PyPDF2`/`groq`. A clean install may fail during startup. | Reconcile the manifest with actual imports and verify installation and startup in a clean environment. | Yes |
-| 7 | High | `frontend/src/pages/Login.jsx:19-20`; `frontend/src/pages/Dashboard.jsx:1419-1595`; `frontend/src/pages/PublicPages.jsx:470-471`; `backend/app/main.py:27-35` | Frontend API calls point to localhost and backend CORS permits only local origins. Deployed browser calls will target the visitor’s machine or be blocked by CORS. | Configure a production API base URL, explicit production CORS origins, and HTTPS. | Yes |
-| 8 | High | `backend/app/database/db.py:5-9`; `backend/app/main.py:18-19` | SQLite uses a relative path, tables are created on import, and no deployment persistence or migration strategy is evident. Ephemeral storage can lose data; multi-instance deployments need shared durable storage. | Define an explicit durable database location and backups; add a migration/deployment procedure and verify the host’s persistence model. | Yes unless durable storage and migrations are provided |
-| 9 | High | `backend/.env`; `backend/` | Backend files are untracked and no backend `.gitignore` was evident during review. Adding the directory wholesale could publish local environment settings, database files, or uploads. | Exclude secrets, databases, uploads, virtual environments, and generated dependencies from source/release artifacts; review staged files and repository history before publishing. | Yes before publication |
+- Backend authentication router import.
+- Python dependency consistency check using `pip check`.
+- Critical backend imports.
+- Password validation tests.
+- Backend startup.
+- Frontend production build.
+- Git ignore verification.
+- Static hardcoded-secret pattern scan.
+- Neon PostgreSQL migration and record verification.
 
-## Groq credential handling
+A complete clean-environment installation, independent penetration test, and full production end-to-end test have not yet been performed.
 
-The Groq key appears to be read server-side from environment configuration rather than embedded in frontend source. Store it only in deployment-managed secrets. The local `.env` was not opened, so its contents and any prior exposure were not verified.
+Actual `.env` values and credentials have not been included in this review.
 
-## Deployment readiness
+## 2. Security findings and current status
 
-**Not ready for public deployment.** Findings 1-4 create significant access-control, file-write, or privacy risks. Findings 6-9 can prevent startup, break deployed API integration, or cause data loss/exposure. No runtime behavior or build readiness was established by this static review.
+| # | Priority | Area | Current status | Remaining action |
+|---|---|---|---|---|
+| 1 | High | Resume upload | Fixed in source. Authentication required, file size/type checks added, server-generated temporary filename used, and temporary file deleted after processing. | Perform production upload testing and review PDF parser risks. |
+| 2 | High | Chat history isolation | Fixed in source. Chat endpoints require authentication and history is separated by authenticated user ID. | History is in memory and resets on restart; persistent storage is a future improvement. |
+| 3 | High | JWT signing key | Fixed in source. Secret is loaded from environment configuration and application startup fails if it is missing. | Configure a strong production secret in Render. Rotate any previously exposed Groq credential if not already rotated. |
+| 4 | High | Backend authorization | Fixed in source. Chat, resume, interview, roadmap, and admin contact operations enforce backend authentication/authorization. | Complete production authorization testing with multiple accounts and roles. |
+| 5 | Medium | AI response logging | Improved. Raw AI response and resume content are no longer printed in the reviewed error-handling path. | Review production logs after deployment. |
+| 6 | High | Python dependencies | Updated. Required application dependencies are listed; critical imports and `pip check` pass. | Verify installation from `requirements.txt` in a clean deployment environment. |
+| 7 | High | Frontend API and CORS | Updated. Active frontend API requests use a centralized configurable API base URL. Backend CORS supports configured production origins through `FRONTEND_URLS`. | Configure the actual Vercel domain in Render and test HTTPS requests. |
+| 8 | High | Database configuration | Updated. SQLite remains the local default; PostgreSQL URLs are supported through `DATABASE_URL`. Neon migration completed and verified. | Configure Render's production database URL and establish an appropriate backup/migration procedure. |
+| 9 | High | Git publication safety | Improved. Root and frontend ignore rules exclude environment files, databases, backups, virtual environments, dependencies, and temporary files. Git checks confirm the relevant exclusions. | Review the final staged file list before the first commit and push. |
 
-## Five most important fixes
+## 3. Authentication and authorization
 
-1. Secure resume uploads and enforce backend authentication.
-2. Isolate chat history by authenticated user/session.
-3. Replace and rotate the embedded JWT signing key.
-4. Correct the dependency manifest and prove clean installation/startup.
-5. Configure production API routing/CORS and durable database storage; exclude local secrets and data from release artifacts.
+- Passwords are hashed using bcrypt.
+- Registration requires a minimum password length of eight characters.
+- Registration and login reject passwords exceeding 72 UTF-8 bytes.
+- Passwords are no longer silently truncated before hashing or verification.
+- JWT tokens use HS256 and have a one-day expiration.
+- JWT signing requires a configured environment secret.
+- Protected backend endpoints validate the authenticated user.
+- Administrative contact operations check the user's admin role.
 
-## Recommended preparation order
+The password validation tests passed, including valid registration, short-password rejection, excessive-byte-length rejection, and compatibility with shorter existing login passwords.
 
-1. Fix upload handling, backend authorization, and chat isolation; test access with separate accounts.
-2. Remove sensitive response logging and prevent local secrets/data from entering source or deployment artifacts.
-3. Reconcile dependencies and verify a clean backend install and startup with deployment secrets configured.
-4. Configure HTTPS, production API URL and CORS, durable database storage, backups, and migrations.
-5. Run backend authorization/integration checks and a frontend production build, then validate the full flow in staging.
+## 4. Resume upload and file handling
+
+The resume upload route now:
+
+- Requires an authenticated user.
+- Enforces a 5 MB upload limit.
+- Checks the PDF extension, MIME type, and PDF file signature.
+- Uses a server-generated temporary filename.
+- Deletes the temporary file after processing.
+
+These controls reduce path traversal and unauthorized upload risks. They do not guarantee that every malformed or malicious PDF is harmless; PDF parsing remains an area for further testing.
+
+## 5. Chat history limitation
+
+Chat history is partitioned by authenticated user ID, preventing the previous shared-list behavior.
+
+However, the current implementation stores conversation history in application memory.
+
+Consequences:
+
+- History is lost when the backend restarts.
+- History is not shared between multiple backend instances.
+- It is not durable conversation storage.
+
+Persistent database-backed chat history can be introduced in a future improvement.
+
+## 6. Database and migration
+
+The production database strategy uses Neon PostgreSQL.
+
+Completed:
+- PostgreSQL driver added to backend dependencies.
+- Database configuration supports `DATABASE_URL`.
+- PostgreSQL URL normalization supports psycopg 3.
+- SQLite remains available for local development.
+- Existing SQLite records were migrated to Neon.
+- Migration verification reported seven users and four contact requests.
+
+The migration script and local database files are excluded from Git.
+
+Production deployment still requires the Neon connection string to be configured as a protected Render environment variable.
+
+A formal schema migration tool such as Alembic and a verified backup/restore procedure remain future operational improvements.
+
+## 7. Frontend and backend deployment configuration
+
+Frontend:
+- API base URL is centralized in `frontend/src/config/api.js`.
+- `VITE_API_BASE_URL` controls the API endpoint.
+- Local development fallback remains `http://127.0.0.1:8000`.
+- Production build completed successfully.
+
+Backend:
+- Local frontend origins remain allowed.
+- Production frontend origins are configured using `FRONTEND_URLS`.
+- HTTPS production origins must be configured before deployment.
+
+The frontend build reports a large JavaScript chunk warning. This is a performance optimization concern, not a build failure.
+
+## 8. Git and secret handling
+
+The following exclusions have been verified:
+
+- Backend and frontend `.env` files.
+- SQLite database files.
+- Neon migration script.
+- Backend virtual environment.
+- Frontend `node_modules`.
+- Temporary backups.
+
+The hardcoded-secret scan found no matching patterns in the reviewed Python and frontend source files.
+
+This scan is pattern-based and does not prove that every possible credential is absent.
+
+The `.env.example` files contain placeholders rather than actual credentials.
+
+## 9. Remaining deployment risks and improvements
+
+Before public production use:
+
+1. Configure `SECRET_KEY`, `GROQ_API_KEY`, `DATABASE_URL`, and `FRONTEND_URLS` securely in Render.
+2. Configure `VITE_API_BASE_URL` in Vercel.
+3. Verify registration, login, logout, resume upload, AI chat, interview generation, roadmap generation, and contact functionality in staging.
+4. Verify that non-admin users cannot access administrative contact endpoints.
+5. Test authentication and data isolation using separate accounts.
+6. Establish a database backup and restore procedure.
+7. Consider persistent chat storage and request rate limiting.
+8. Review production logs and deployment secrets.
+
+## 10. Deployment readiness
+
+**Status: Deployment preparation substantially completed; production validation pending.**
+
+The original source-level findings concerning unauthenticated resume uploads, shared chat history, hardcoded JWT secrets, missing route authentication, API configuration, and Git exclusions have been addressed in the reviewed source.
+
+Backend imports, dependency consistency, password validation, and frontend production build checks have passed.
+
+However, the application has not yet completed a full production deployment and staging verification. Production readiness should only be confirmed after the hosting environment is configured and the complete application workflow is tested.
+
+## 11. Deployment architecture
+
+| Component | Selected service |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Production database | Neon PostgreSQL |
+| AI provider | Groq |
+| Local development database | SQLite |

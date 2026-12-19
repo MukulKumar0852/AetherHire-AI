@@ -1,0 +1,58 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploaded files
+uploads/
+backend/uploads/
+
+# Node.js
+node_modules/
+frontend/node_modules/
+
+# Build output
+dist/
+build/
+.vite/
+
+# Logs and coverage
+*.log
+coverage/
+.coverage
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary backups
+*.bak
+*.backup
+*.before_contact_polish.jsx
+*.before_contact_update.jsx
+requirements.before_dependency_update.txt
+
+# One-time database migration script
+backend/migrate_sqlite_to_neon.py
+
+# Temporary development scripts
+frontend/update_contact_polish.py
+frontend/update_dashboard.py
