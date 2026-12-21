@@ -13,6 +13,7 @@ import axios from "axios";
 import API_BASE_URL from "../config/api";
 
 import AdminAnalytics from "../components/AdminAnalytics";
+import AdminUsers from "../components/AdminUsers";
 
 import {
   AreaChart,
@@ -46,6 +47,7 @@ import {
   FaBullseye,
   FaDownload,
   FaFire,
+  FaUsers,
 } from "react-icons/fa";
 
 import { jsPDF } from "jspdf";
@@ -2248,6 +2250,14 @@ const fetchContactMessages = async () => {
                icon: <FaChartLine />,
                label: "Admin Analytics",
               },
+
+
+              {
+               id: "admin-users",
+               icon: <FaUsers />,
+               label: "User Management",
+             },
+
            {
                id: "contacts",
                icon: <FaBell />,
@@ -3210,6 +3220,10 @@ const fetchContactMessages = async () => {
 
 {activePage === "admin-analytics" && isAdmin && (
   <AdminAnalytics />
+)}
+
+{activePage === "admin-users" && isAdmin && (
+  <AdminUsers />
 )}
 
           {/* ========================= */}

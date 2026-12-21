@@ -4099,3 +4099,238 @@ CAREER ROADMAP PROFESSIONAL DISPLAY
   white-space: nowrap;
   padding: 11px 17px;
 }
+
+
+
+
+/* =========================
+   ADMIN USER MANAGEMENT
+========================= */
+
+.admin-users-page {
+  width: 100%;
+  padding: 10px 0 30px;
+}
+
+.admin-users-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.admin-users-header h2 {
+  margin: 0 0 7px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+}
+
+.admin-users-header p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.admin-users-refresh,
+.admin-users-pagination button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-users-refresh:hover,
+.admin-users-pagination button:not(:disabled):hover {
+  background: #1d4ed8;
+}
+
+.admin-users-refresh:disabled,
+.admin-users-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-users-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.admin-users-summary-card {
+  padding: 20px;
+  border-radius: 12px;
+  background: #17243a;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.admin-users-summary-card span {
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.admin-users-summary-card h3 {
+  margin: 10px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.admin-users-toolbar {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.admin-users-toolbar input,
+.admin-users-toolbar select {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #17243a;
+  color: #fff;
+  outline: none;
+}
+
+.admin-users-toolbar input::placeholder {
+  color: #94a3b8;
+}
+
+.admin-users-toolbar input:focus,
+.admin-users-toolbar select:focus {
+  border-color: #3b82f6;
+}
+
+.admin-users-toolbar input {
+  flex: 1;
+}
+
+.admin-users-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid #334155;
+}
+
+.admin-users-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.admin-users-table th,
+.admin-users-table td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #334155;
+}
+
+.admin-users-table th {
+  background: #17243a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.admin-users-table td {
+  color: #e2e8f0;
+}
+
+.admin-users-table tbody tr:hover {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.admin-user-role {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.admin-role {
+  background: rgba(37, 99, 235, 0.2);
+  color: #60a5fa;
+}
+
+.regular-role {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.admin-users-empty {
+  text-align: center !important;
+  padding: 30px !important;
+  color: #cbd5e1 !important;
+}
+
+.admin-users-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+.admin-users-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-users-error {
+  padding: 12px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+
+@media (max-width: 650px) {
+  .admin-users-header,
+  .admin-users-toolbar,
+  .admin-users-pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-users-pagination > div {
+    justify-content: space-between;
+  }
+}
+
+.admin-users-delete {
+  background: #dc3545;
+  color: #fff;
+  border: none;
+  padding: 7px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-users-delete:hover {
+  background: #bb2d3b;
+}
+
+.admin-users-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-users-success {
+  background: rgba(25, 135, 84, 0.12);
+  color: #198754;
+  border: 1px solid rgba(25, 135, 84, 0.3);
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
