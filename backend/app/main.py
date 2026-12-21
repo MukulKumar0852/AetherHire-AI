@@ -1,4 +1,3 @@
-
 import os
 
 from fastapi import FastAPI
@@ -8,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database.db import engine
 from app.models.user_model import Base
 from app.models.contact_request_model import ContactRequest
+from app.models.analytics_event_model import AnalyticsEvent
 
 # Routers
 from app.routes.resume import router as resume_router
@@ -16,6 +16,8 @@ from app.routes.interview import router as interview_router
 from app.routes.roadmap import router as roadmap_router
 from app.routes.auth import router as auth_router
 from app.routes.contact import router as contact_router
+from app.routes.admin_analytics import router as admin_analytics_router
+from app.routes.admin_users import router as admin_users_router
 
 
 # Create database tables
@@ -61,3 +63,5 @@ app.include_router(interview_router)
 app.include_router(roadmap_router)
 app.include_router(auth_router)
 app.include_router(contact_router)
+app.include_router(admin_analytics_router)
+app.include_router(admin_users_router)

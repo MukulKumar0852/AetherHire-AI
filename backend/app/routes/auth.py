@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
@@ -12,6 +11,10 @@ from app.schemas.user_schema import (
 
 from app.auth.auth_handler import (
     create_access_token
+)
+
+from app.services.analytics_tracker import (
+    record_analytics_event
 )
 
 router = APIRouter()
@@ -61,6 +64,12 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
 
+    # Record successful registration
+    record_analytics_event(
+        user_id=new_user.id,
+        event_type="user_registered"
+    )
+
     return {
         "message": "User registered successfully"
     }
@@ -96,6 +105,12 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
         {
             "sub": existing_user.email
         }
+    )
+
+    # Record successful login
+    record_analytics_event(
+        user_id=existing_user.id,
+        event_type="user_login"
     )
 
     return {

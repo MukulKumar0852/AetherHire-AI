@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
@@ -6,6 +5,7 @@ from app.services.chatbot import career_chat
 from app.services.memory import save_message, get_memory
 from app.auth.auth_bearer import get_current_user
 from app.models.user_model import User
+from app.services.analytics_tracker import record_analytics_event
 
 
 router = APIRouter()
@@ -31,6 +31,12 @@ async def chat_ai(
 
     # Save the AI response in the same user's history.
     save_message(current_user.id, "assistant", response)
+
+    # Record successful chat interaction.
+    record_analytics_event(
+        user_id=current_user.id,
+        event_type="chat_interaction"
+    )
 
     # Return the updated history.
     updated_memory = get_memory(current_user.id)

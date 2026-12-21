@@ -15,6 +15,7 @@ from app.auth.auth_bearer import get_current_user
 from app.models.user_model import User
 from app.utils.resume_parser import extract_text_from_pdf
 from app.services.ai_analyzer import analyze_resume
+from app.services.analytics_tracker import record_analytics_event
 
 
 router = APIRouter()
@@ -100,6 +101,12 @@ async def upload_resume(
         ai_analysis = analyze_resume(
             extracted_text,
             job_description
+        )
+
+        # Record successful resume analysis
+        record_analytics_event(
+            user_id=current_user.id,
+            event_type="resume_analysis"
         )
 
         return {

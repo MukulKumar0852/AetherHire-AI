@@ -12,6 +12,8 @@ import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import API_BASE_URL from "../config/api";
 
+import AdminAnalytics from "../components/AdminAnalytics";
+
 import {
   AreaChart,
   Area,
@@ -2240,11 +2242,18 @@ const fetchContactMessages = async () => {
                 icon: <FaBrain />,
                 label: "Career Roadmap",
               },
-              ...(isAdmin ? [{
-                id: "contacts",
-                icon: <FaBell />,
-                label: "Contact Messages",
-              }] : []),
+              ...(isAdmin ? [
+              {
+               id: "admin-analytics",
+               icon: <FaChartLine />,
+               label: "Admin Analytics",
+              },
+           {
+               id: "contacts",
+               icon: <FaBell />,
+              label: "Contact Messages",
+            },
+            ] : []),
             ].map((item) => (
 
               <motion.div
@@ -3196,6 +3205,12 @@ const fetchContactMessages = async () => {
     </motion.div>
   )
 }
+
+{/* ADMIN ANALYTICS */}
+
+{activePage === "admin-analytics" && isAdmin && (
+  <AdminAnalytics />
+)}
 
           {/* ========================= */}
           {/* CONTACT MESSAGES */}
